@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>간단 대화 AI</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+        .chat-container { max-width: 500px; margin: 20px auto; background: white; height: 90vh; display: flex; flex-direction: column; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: #333; color: white; padding: 15px; text-align: center; font-weight: bold; }
+        .messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 15px; border-radius: 18px; max-width: 80%; word-break: break-all; }
+        .bot { background: #e9e9eb; align-self: flex-start; color: black; }
+        .user { background: #007aff; align-self: flex-end; color: white; }
+        .input-area { padding: 15px; border-top: 1px solid #ddd; display: flex; gap: 8px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        button { background: #007aff; color: white; border: none; padding: 10px 18px; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">일상 대화 AI 봇</div>
+    <div class="messages" id="chatBox">
+        <div class="msg bot">안녕! 네 이름이 뭐야?</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="메시지를 입력하세요..." onkeypress="if(event.keyCode==13) send()">
+        <button onclick="send()">전송</button>
+    </div>
+</div>
+
+<script>
+    let userName = "";
+
+    function addMessage(text, type) {
+        const chatBox = document.getElementById('chatBox');
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg ${type}`;
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getBotResponse(input) {
+        // 이름 기억하기 로직
+        if (input.includes("내 이름은") || input.includes("라고 해")) {
+            userName = input.replace("내 이름은", "").replace("라고 해", "").trim();
+            return `반가워, ${userName}! 이제 네 이름을 기억할게.`;
+        }
+
+        // 일상 대화 패턴
+        if (input.includes("안녕")) {
+            return userName ? `안녕, ${userName}!` : "안녕! 반가워.";
+        }
+        if (input.includes("배고파")) {
+            return "맛있는 거 먹으러 갈까? 뭐 좋아해?";
+        }
+        if (input.includes("졸려")) {
+            return "잠깐 눈 좀 붙이고 와. 내가 여기 있을게.";
+        }
+        if (input.includes("뭐해") || input.includes("뭐하고")) {
+            return "너랑 수다 떠는 중이지! 너는 뭐해?";
+        }
+        if (input.includes("이름이 뭐야")) {
+            return userName ? `네 이름은 ${userName}잖아!` : "아직 이름을 모르겠어. 알려줄래?";
+        }
+
+        // 기본 응답
+        return "오호, 그렇구나! 더 이야기해줘.";
+    }
+
+    function send() {
+        const inputField = document.getElementById('userInput');
+        const text = inputField.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        inputField.value = "";
+
+        setTimeout(() => {
+            const response = getBotResponse(text);
+            addMessage(response, 'bot');
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
+
